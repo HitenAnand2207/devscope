@@ -1,42 +1,20 @@
-"use client";
-
-import { useEffect, useState } from "react";
+'use client';
 
 export default function ThemeToggle() {
-  const STORAGE_KEY = "devscope.theme";
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-    } catch {
-      return 'dark';
-    }
-  });
-
-  useEffect(() => {
-    try {
-      if (theme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-      }
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch (e) {
-      // ignore
-    }
-  }, [theme]);
-
   function toggle() {
-    setTheme((t) => (t === 'light' ? 'dark' : 'light'));
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('devscope.theme', next);
+    } catch {}
   }
-
   return (
-    <button
-      onClick={toggle}
-      aria-pressed={theme === 'light'}
-      title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-      className="ml-3 px-3 py-2 rounded-full border border-dark-400 text-sm font-mono text-slate-300 hover:bg-slate-700/20 transition-colors"
-    >
-      {theme === 'light' ? '🌤 Light' : '🌙 Dark'}
+    <button type="button" onClick={toggle} className="grid h-11 w-11 place-items-center rounded-lg hover:bg-sky-raised" aria-label="Switch between light and dark theme">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="2" />
+        <path d="M10 2.500a7.500 7.500 0 0 1 0 15z" fill="currentColor" />
+      </svg>
     </button>
   );
 }
