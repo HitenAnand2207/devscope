@@ -1,147 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Base ─── */
-* {
-  box-sizing: border-box;
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: 238 242 250;
+    --panel: 255 255 255;
+    --ink: 19 29 74;
+    --muted: 82 92 134;
+    --line: 208 215 234;
+    --accent: 47 69 216;
+    --series-a: 47 69 216;
+    --series-b: 194 122 0;
+    --danger: 176 34 58;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --paper: 14 21 54;
+    --panel: 23 34 79;
+    --ink: 234 238 252;
+    --muted: 169 180 220;
+    --line: 48 61 119;
+    --accent: 163 177 255;
+    --series-a: 127 146 255;
+    --series-b: 201 130 0;
+    --danger: 255 150 165;
+  }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display text-balance; }
+  h2 { @apply text-2xl font-bold tracking-tight; }
+  :focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
+  .on-sky :focus-visible { outline-color: #ffcb52; }
 }
 
-body {
-  background-color: #050810;
-  color: #e2e8f0;
-  font-family: 'DM Sans', sans-serif;
-  min-height: 100vh;
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  /* Closes the hairline between the header and the sky band. */
+  main > section:first-child { margin-top: -1px; }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-star { @apply bg-star text-sky hover:bg-star-bright; }
+  .btn-sky { @apply border border-sky-line text-sky-text hover:bg-sky-raised; }
+  .btn-line { @apply border border-line bg-panel text-ink hover:border-accent; }
+  .field { @apply min-h-[44px] rounded-lg border border-line bg-panel px-3 text-[15px] text-ink; }
+  .link { @apply font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent; }
+  .menu { @apply absolute z-30 mt-2 w-64 rounded-lg border border-line bg-panel p-2 text-ink shadow-[0_18px_40px_-12px_rgb(10_16_44/0.55)]; }
+  .menu-item { @apply flex min-h-[40px] w-full items-center rounded-md px-3 text-left text-[15px] hover:bg-paper disabled:opacity-60; }
 }
 
-/* ─── Scrollbar ─── */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #0a0e1a;
-}
-::-webkit-scrollbar-thumb {
-  background: #2a3a5c;
-  border-radius: 3px;
-}
+/* The dial fills in week by week, once, when a report opens. */
+.dial-week { animation: dial-in 260ms ease-out both; animation-delay: calc(var(--w) * 13ms); }
+@keyframes dial-in { from { opacity: 0; } }
+.dial-wait { animation: dial-wait 1.6s ease-in-out infinite; }
+@keyframes dial-wait { 50% { opacity: 0.45; } }
 
-/* ─── Grid noise texture overlay ─── */
-.noise-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.4;
-}
-
-/* ─── Glow effects ─── */
-.glow-cyan {
-  box-shadow: 0 0 20px rgba(0, 245, 212, 0.15), 0 0 60px rgba(0, 245, 212, 0.05);
-}
-.glow-blue {
-  box-shadow: 0 0 20px rgba(0, 170, 255, 0.15), 0 0 60px rgba(0, 170, 255, 0.05);
-}
-.text-glow-cyan {
-  text-shadow: 0 0 20px rgba(0, 245, 212, 0.5);
-}
-
-/* ─── Glass card ─── */
-.glass-card {
-  background: rgba(15, 22, 38, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(42, 58, 92, 0.6);
-  border-radius: 12px;
-}
-
-/* ─── Shimmer skeleton ─── */
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(30, 42, 69, 0.8) 25%,
-    rgba(42, 58, 92, 0.8) 50%,
-    rgba(30, 42, 69, 0.8) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
-}
-
-/* ─── Animated border gradient ─── */
-.border-gradient {
-  position: relative;
-}
-.border-gradient::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #00f5d4, #0af, #a855f7, #00f5d4);
-  background-size: 300% 300%;
-  animation: gradientMove 4s ease infinite;
-  z-index: -1;
-  opacity: 0.7;
-}
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* ─── Stat number pulse ─── */
-.stat-value {
-  background: linear-gradient(135deg, #00f5d4, #0af);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ─── Fade-in animation delays ─── */
-.delay-100 { animation-delay: 0.1s; }
-.delay-200 { animation-delay: 0.2s; }
-.delay-300 { animation-delay: 0.3s; }
-.delay-400 { animation-delay: 0.4s; }
-.delay-500 { animation-delay: 0.5s; }
-.delay-600 { animation-delay: 0.6s; }
-
-.animate-fade-up {
-  opacity: 0;
-  animation: fadeUp 0.5s ease forwards;
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ─── Light theme overrides (minimal) ─── */
-[data-theme="light"] body {
-  background-color: #f8fafc;
-  color: #0f172a;
-}
-
-[data-theme="light"] .glass-card {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: none;
-  border: 1px solid rgba(15, 23, 42, 0.06);
-}
-
-[data-theme="light"] .noise-bg::before {
-  opacity: 0.04;
-}
-
-[data-theme="light"] .text-glow-cyan {
-  text-shadow: none;
-}
-
-[data-theme="light"] .stat-value {
-  background: linear-gradient(135deg, #056162, #0f766e);
-}
-
-[data-theme="light"] input, [data-theme="light"] button {
-  color: #0f172a;
+@media (prefers-reduced-motion: reduce) {
+  .dial-week, .dial-wait { animation: none; }
+  * { transition: none !important; }
 }

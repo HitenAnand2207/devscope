@@ -1,30 +1,62 @@
+import { timingSafeEqual } from 'crypto';
 import { NextResponse } from 'next/server';
+import { appOrigin, authConfigured, cookieOptions, FLOW_COOKIE, SESSION_COOKIE } from '../../../utils/auth';
+import { safeReturnTo, seal, unseal } from '../../../utils/session';
+
+const MAX_SESSION = 8 * 60 * 60;
+
+function sameString(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url);
-  const code = searchParams.get('code');
-  if (!code) return NextResponse.json({ error: 'Missing code' }, { status: 400 });
+  const origin = appOrigin(request);
+  const finish = (path) => {
+    const res = NextResponse.redirect(`${origin}${path}`);
+    res.cookies.set(FLOW_COOKIE, '', { ...cookieOptions, maxAge: 0 });
+    return res;
+  };
+  if (!authConfigured()) return finish('/signin');
 
-  const clientId = process.env.GITHUB_CLIENT_ID;
-  const clientSecret = process.env.GITHUB_CLIENT_SECRET;
-  if (!clientId || !clientSecret) {
-    return NextResponse.json({ error: 'OAuth not configured (set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET)' }, { status: 500 });
+  const params = request.nextUrl.searchParams;
+  const flow = unseal(request.cookies.get(FLOW_COOKIE)?.value || '', 'oauth');
+  if (!flow || !params.get('state') || !sameString(flow.state, params.get('state'))) return finish('/signin?error=expired');
+  if (params.get('error') || !params.get('code')) return finish('/signin?error=denied');
+
+  try {
+    const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10_000),
+      body: JSON.stringify({
+        client_id: process.env.GITHUB_CLIENT_ID,
+        client_secret: process.env.GITHUB_CLIENT_SECRET,
+        code: params.get('code'),
+        redirect_uri: `${origin}/api/auth/callback`,
+        code_verifier: flow.verifier,
+      }),
+    });
+    const token = await tokenRes.json();
+    if (!token.access_token) throw new Error(token.error || 'no token returned');
+
+    const profileRes = await fetch('https://api.github.com/user', {
+      headers: { Authorization: `Bearer ${token.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'devscope' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!profileRes.ok) throw new Error(`profile request returned ${profileRes.status}`);
+    const user = await profileRes.json();
+
+    const maxAge = Math.min(Number(token.expires_in) || MAX_SESSION, MAX_SESSION);
+    const session = { login: user.login, avatar: user.avatar_url, token: token.access_token };
+    const res = finish(safeReturnTo(flow.returnTo));
+    res.cookies.set(SESSION_COOKIE, seal(session, maxAge, 'session'), { ...cookieOptions, maxAge });
+    return res;
+  } catch (err) {
+    console.error('Sign-in failed:', err.message);
+    return finish('/signin?error=failed');
   }
-
-  // Exchange code for access token
-  const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
-    method: 'POST',
-    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code }),
-  });
-  const tokenJson = await tokenRes.json();
-  if (tokenJson.error) {
-    return NextResponse.json({ error: 'Token exchange failed', details: tokenJson }, { status: 500 });
-  }
-
-  const accessToken = tokenJson.access_token;
-
-  // Simple success page showing token (in a real app you'd set a secure cookie)
-  const html = `<!doctype html><html><body><h2>Sign in successful</h2><p>Access token: <code>${accessToken}</code></p><p>Close this window and paste the token into your profile settings.</p></body></html>`;
-  return new NextResponse(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
 }

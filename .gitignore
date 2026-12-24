@@ -19,3 +19,6 @@ build/
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Local snapshot store
+data/

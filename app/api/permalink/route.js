@@ -1,80 +1,32 @@
 import { NextResponse } from 'next/server';
-import { promises as fs } from 'fs';
-import path from 'path';
+import { getAnalysis } from '../../utils/analysis';
+import { GitHubError } from '../../utils/github';
+import { clientIp, rateLimit } from '../../utils/rateLimit';
+import { loadSnapshot, saveSnapshot, snapshotsEnabled } from '../../utils/snapshots';
+import { cleanUsername } from '../../utils/username';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const STORE_PATH = path.join(DATA_DIR, 'permalinks.json');
-
-async function ensureStore() {
-  try {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    try {
-      await fs.access(STORE_PATH);
-    } catch (e) {
-      await fs.writeFile(STORE_PATH, JSON.stringify({}), 'utf8');
-    }
-  } catch (err) {
-    console.error('Failed to ensure permalink store', err);
-  }
-}
-
-function shortId() {
-  return Math.random().toString(36).slice(2, 9);
-}
-
+// The server builds the snapshot itself from a username. Accepting report data
+// from the browser would let anyone publish made-up reports under this domain.
 export async function POST(request) {
+  if (!snapshotsEnabled()) return NextResponse.json({ error: 'Snapshots are not set up on this site.' }, { status: 503 });
+
+  const username = cleanUsername((await request.json().catch(() => null))?.username);
+  if (!username) return NextResponse.json({ error: 'Enter a valid GitHub username.' }, { status: 400 });
+  if (!rateLimit(`snapshot:${clientIp(request.headers)}`, 10, 60 * 60 * 1000).ok) {
+    return NextResponse.json({ error: 'You can create 10 snapshots an hour. Try again later.' }, { status: 429 });
+  }
+
   try {
-    await ensureStore();
-    const body = await request.json();
-    if (!body || !body.payload) {
-      return NextResponse.json({ error: 'Missing payload' }, { status: 400 });
-    }
-
-    const storeRaw = await fs.readFile(STORE_PATH, 'utf8');
-    const store = JSON.parse(storeRaw || '{}');
-
-    // Create a short id and persist a snapshot
-    const id = shortId();
-    store[id] = {
-      createdAt: new Date().toISOString(),
-      payload: body.payload,
-      meta: body.meta || {},
-    };
-
-    await fs.writeFile(STORE_PATH, JSON.stringify(store, null, 2), 'utf8');
-
-    const base = request.nextUrl ? `${request.nextUrl.origin}` : '';
-    return NextResponse.json({ id, url: `${base}/permalink/${id}` }, { status: 201 });
+    const data = await getAnalysis(username, { headers: request.headers }); // no session: public view only
+    const id = await saveSnapshot({ ...data, repositories: data.repositories.slice(0, 30) });
+    return NextResponse.json({ id, path: `/s/${id}` }, { status: 201 });
   } catch (err) {
-    console.error('Permalink POST error', err);
-    return NextResponse.json({ error: 'Failed to create permalink' }, { status: 500 });
+    if (!(err instanceof GitHubError)) console.error('Snapshot failed:', err);
+    return NextResponse.json({ error: 'The snapshot could not be created. Try again in a few minutes.' }, { status: 502 });
   }
 }
 
 export async function GET(request) {
-  try {
-    await ensureStore();
-    const url = new URL(request.url);
-    const pathname = url.pathname || '';
-
-    // Expect /api/permalink?id=xxxxx or /api/permalink/<id>
-    const idQuery = url.searchParams.get('id');
-    const parts = pathname.split('/').filter(Boolean);
-    const idPath = parts.length > 0 ? parts[parts.length - 1] : null;
-    const id = idQuery || idPath;
-
-    if (!id) {
-      return NextResponse.json({ error: 'Missing id' }, { status: 400 });
-    }
-
-    const storeRaw = await fs.readFile(STORE_PATH, 'utf8');
-    const store = JSON.parse(storeRaw || '{}');
-    const entry = store[id];
-    if (!entry) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-
-    return NextResponse.json(entry, { status: 200 });
-  } catch (err) {
-    console.error('Permalink GET error', err);
-    return NextResponse.json({ error: 'Failed to read permalink' }, { status: 500 });
-  }
+  const entry = await loadSnapshot(request.nextUrl.searchParams.get('id'));
+  return entry ? NextResponse.json(entry) : NextResponse.json({ error: 'Snapshot not found.' }, { status: 404 });
 }
