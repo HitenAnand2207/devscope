@@ -17,7 +17,7 @@ export default async function Home({ searchParams }) {
   const days = exampleYear();
   return (
     <>
-      <section className="on-sky overflow-hidden bg-sky text-sky-text">
+      <section className="on-sky bg-sky text-sky-text">
         <div className="wrap grid items-center gap-12 pb-16 pt-10 lg:grid-cols-[1fr_1.05fr] lg:pb-20">
           <div>
             <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">See a year of GitHub work at a glance</h1>
