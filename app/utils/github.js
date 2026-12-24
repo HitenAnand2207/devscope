@@ -121,6 +121,26 @@ export async function isPrivateProfile(user, contributionDays) {
   }
 }
 
+// People matching what has been typed so far. GraphQL also gives display names
+// but needs a token; the REST search works without one, at a lower limit.
+export async function searchUsers(query, token, limit = 6) {
+  if (token || serverToken()) {
+    const res = await request('/graphql', {
+      token,
+      method: 'POST',
+      body: JSON.stringify({
+        query: `query($q: String!, $n: Int!) { search(type: USER, query: $q, first: $n) {
+          nodes { ... on User { login name avatarUrl(size: 56) } } } }`,
+        variables: { q: `${query} type:user`, n: limit },
+      }),
+    });
+    const nodes = res.ok ? (await res.json()).data?.search?.nodes : null;
+    if (nodes) return nodes.filter((n) => n?.login).map((n) => ({ login: n.login, name: n.name || null, avatar: n.avatarUrl }));
+  }
+  const found = await getJson(`/search/users?q=${encodeURIComponent(`${query} type:user`)}&per_page=${limit}`, token);
+  return found.items.map((u) => ({ login: u.login, name: null, avatar: u.avatar_url }));
+}
+
 // Fallback for the calendar: how many repositories were last pushed on each day.
 export function calcPushDays(repos, now = Date.now()) {
   const counts = {};
