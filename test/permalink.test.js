@@ -10,6 +10,7 @@ let dir;
 beforeAll(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), 'devscope-'));
   vi.stubEnv('SNAPSHOT_FILE', path.join(dir, 'snapshots.json')); // never the real store
+  for (const name of ['VERCEL', 'UPSTASH_REDIS_REST_URL', 'KV_REST_API_URL']) vi.stubEnv(name, '');
 });
 afterAll(() => fs.rm(dir, { recursive: true, force: true }));
 
