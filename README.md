@@ -16,7 +16,7 @@ See a year of someone's GitHub work at a glance: when they contribute, what they
 
 ## Run it
 
-Needs Node.js 20.9 or later.
+Needs Node.js 22.12 or later.
 
 ```bash
 npm install
