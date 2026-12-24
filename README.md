@@ -1,198 +1,54 @@
-# 🔭 DevScope — Developer Activity Analyzer
+# DevScope
 
-[![Build](https://github.com/<your-org>/devscope/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-org>/devscope/actions)
-[![Vercel](https://img.shields.io/badge/deploy-vercel-000000?logo=vercel)](https://vercel.com)
+[![CI](https://github.com/HitenAnand2207/devscope/actions/workflows/ci.yml/badge.svg)](https://github.com/HitenAnand2207/devscope/actions/workflows/ci.yml)
 
-A clean, modern web app that analyzes any GitHub developer's profile and displays insights including language distribution, activity charts, productivity score, and an AI-generated developer insight.
+See a year of someone's GitHub work at a glance: when they contribute, what they build with, and which projects people use.
 
----
+## What it does
 
-## Recent changes
+- **Year dial**: every day of the last year, one spoke per week
+- **Activity score** with its working shown
+- **Languages, months and repositories**, with search, filters, side-by-side comparison and CSV export
+- **Profile comparison** at `/compare/<a>/<b>`
+- **Sharing**: links with preview images, dated snapshots, Markdown, HTML, JSON and a README badge
+- **Optional sign-in with GitHub**, using no extra permissions
+- **Optional AI summary** through Groq, with a plain-text fallback
 
-- 2026-08-11: Improved the API analyze route to add GET support, better IP parsing, and rate-limit headers.
+## Run it
 
-
-## ✨ Features
-
-- GitHub profile (avatar, bio, followers)
-- Stats: repos, stars, forks
-- Extended analytics: activity streak, active repos (30d/90d), profile completeness
-- Language distribution doughnut chart
-- Weekly push activity bar chart
-- Repository highlights ranked by stars/forks
-- Recent search history and shareable analysis links (`?user=<username>`)
-- Productivity score ring
-- AI-generated developer insight (Groq or built-in fallback)
-- Responsive, dark-themed UI with animations
-
----
-
-## 🛠️ Setup from Scratch in VS Code
-
-### Step 1 — Prerequisites
-
-Make sure you have these installed:
-- **Node.js 18+**: https://nodejs.org (download LTS)
-- **VS Code**: https://code.visualstudio.com
-
-Check versions:
-```bash
-node --version   # should be v18 or higher
-npm --version    # should be v9 or higher
-```
-
----
-
-### Step 2 — Create the project folder structure
-
-Open a terminal in VS Code (`Ctrl + `` ` ``) and run this one command (Mac/Linux):
+Needs Node.js 20.9 or later.
 
 ```bash
-mkdir -p devscope/app/components devscope/app/utils devscope/app/api/analyze devscope/public
-```
-
-On **Windows PowerShell**:
-```powershell
-mkdir devscope\app\components, devscope\app\utils, devscope\app\api\analyze, devscope\public
-```
-
----
-
-### Step 3 — Add all files
-
-Copy each file from this project into the matching path. The structure should look like:
-
-```
-devscope/
-├── app/
-│   ├── api/
-│   │   └── analyze/
-│   │       └── route.js          ← API endpoint
-│   ├── components/
-│   │   ├── StatsCard.js
-│   │   ├── LanguageChart.js
-│   │   ├── CommitChart.js
-│   │   ├── ProductivityMeter.js
-│   │   └── LoadingSkeleton.js
-│   ├── utils/
-│   │   ├── github.js             ← GitHub API logic
-│   │   └── aiInsight.js          ← AI insight logic
-│   ├── globals.css
-│   ├── layout.js
-│   └── page.js                   ← Main page
-├── .env.example
-├── .gitignore
-├── next.config.mjs
-├── package.json
-├── postcss.config.mjs
-└── tailwind.config.mjs
-```
-
----
-
-### Step 4 — Install dependencies
-
-```bash
-cd devscope
 npm install
-```
-
-This installs Next.js, Tailwind CSS, Chart.js, and all other dependencies.
-
----
-
-### Step 5 — Set up environment variables
-
-```bash
 cp .env.example .env.local
-```
-
-Open `.env.local` and optionally fill in:
-
-| Variable | Required? | How to get it |
-|---|---|---|
-| `GITHUB_TOKEN` | Optional but recommended | [github.com/settings/tokens](https://github.com/settings/tokens) → Generate new token (classic) → no scopes needed |
-| `GROQ_API_KEY` | Optional | [console.groq.com/keys](https://console.groq.com/keys) |
-
-> **Without `GITHUB_TOKEN`**: You're limited to 60 API requests/hour (fine for development).  
-> **Without `GROQ_API_KEY`**: A smart rule-based insight is generated instead (totally works!).
-
----
-
-### Step 6 — Run locally
-
-```bash
 npm run dev
 ```
 
-Open your browser at: **http://localhost:3000**
+Every setting in `.env.local` is optional, but without a `GITHUB_TOKEN` there is no contribution history. [HOSTING.md](HOSTING.md) explains each one and how to put the site online for free.
 
----
+`npm run ci` runs lint, tests and a production build.
 
-## 🚀 Deploy on Vercel
+## How the score works
 
-### Option A — Via Vercel CLI (easiest)
+| Part | Points | Full marks at |
+|---|---|---|
+| Consistency | 40 | Active every week of the year |
+| Recent work | 30 | 5 repositories pushed in 90 days |
+| Reach | 20 | About 10,000 stars, on a logarithmic scale |
+| Profile | 10 | All six profile fields filled in |
 
-```bash
-npm install -g vercel
-vercel
-```
+It is a rough guide from public data and says nothing about code quality.
 
-Follow the prompts. When asked for environment variables, add your `GITHUB_TOKEN` and `OPENAI_API_KEY`.
+## How it is built
 
-### Option B — Via GitHub + Vercel dashboard
+Next.js (App Router), React and Tailwind CSS. Charts are plain SVG and HTML.
 
-1. Push your project to a GitHub repo:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git remote add origin https://github.com/YOUR_USERNAME/devscope.git
-   git push -u origin main
-   ```
-
-2. Go to [vercel.com](https://vercel.com) → **New Project** → Import your repo
-
-3. In the Vercel dashboard, go to **Settings → Environment Variables** and add:
-   - `GITHUB_TOKEN` = your token
-   - `OPENAI_API_KEY` = your key (optional)
-
-4. Click **Deploy** — done! 🎉
-
----
-
-## 🎯 Live Demo
-
-If deployed on Vercel, add the public demo URL here. For local testing, run `npm run dev` and open http://localhost:3000.
-
-## 🤝 Contributing
-
-Contributions welcome — open an issue or PR. For quick wins:
-
-- Improve component accessibility and keyboard navigation.
-- Add unit tests for `app/utils/github.js` and `app/utils/aiInsight.js`.
-- Add Storybook or visual regression tests for components.
-
-
-## 📦 Tech Stack
-
-| Layer | Technology |
+| Path | Purpose |
 |---|---|
-| Framework | Next.js 14 (App Router) |
-| Styling | Tailwind CSS |
-| Charts | Chart.js + react-chartjs-2 |
-| API | GitHub REST API |
-| AI | Groq LLaMA 3.3 (optional) |
-| Hosting | Vercel |
+| `app/u/[username]`, `app/compare`, `app/s/[id]` | Report, comparison and snapshot pages |
+| `app/components` | Interface |
+| `app/utils/github.js`, `analysis.js` | GitHub requests, calculations, caching |
+| `app/utils/session.js`, `auth.js`, `app/api/auth` | Encrypted-cookie sign-in |
+| `app/utils/snapshots.js` | Snapshot storage |
 
----
-
-## 🔧 Troubleshooting
-
-**"User not found" error**: Double-check the GitHub username spelling.
-
-**Charts not showing**: Make sure `react-chartjs-2` installed correctly — try `npm install` again.
-
-**Rate limit error**: Add a `GITHUB_TOKEN` to your `.env.local`.
-
-**Blank page**: Check the browser console (F12) for errors.
+The same data is available as JSON from `/api/analyze?username=octocat`.
