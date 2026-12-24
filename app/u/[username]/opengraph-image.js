@@ -7,7 +7,7 @@ export const contentType = 'image/png';
 
 export default async function Image({ params }) {
   const { username } = await params;
-  const { data } = await loadAnalysis(username);
+  const { data, error } = await loadAnalysis(username);
   const facts = data
     ? [[data.stats.stars, 'stars'], [data.stats.repos, 'repositories'], [data.stats.score, 'activity score']]
     : [];
@@ -29,7 +29,7 @@ export default async function Image({ params }) {
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 30 }}>DevScope</div>
+        <div style={{ fontSize: 30 }}>{error === 'private' ? 'This GitHub profile is private' : 'DevScope'}</div>
       </div>
     ),
     size

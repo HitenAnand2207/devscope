@@ -8,7 +8,7 @@ export class GitHubError extends Error {
   constructor(code, message) {
     super(message);
     this.name = 'GitHubError';
-    this.code = code; // not_found | rate_limited | unavailable
+    this.code = code; // not_found | private | rate_limited | unavailable
   }
 }
 
@@ -97,6 +97,27 @@ export async function fetchContributionDays(username, token) {
     return weeks.flatMap((w) => w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount })));
   } catch {
     return null;
+  }
+}
+
+// GitHub's API reports zeros for a private profile without saying why, and an
+// idle public account looks the same. Only the public profile page tells them
+// apart, so it is read when the numbers leave the question open.
+export async function isPrivateProfile(user, contributionDays) {
+  if (user.type !== 'User') return false;
+  const quiet = contributionDays ? contributionDays.every((d) => d.count === 0) : !user.followers && !user.following;
+  if (!quiet) return false;
+  try {
+    const res = await fetch(`https://github.com/${encodeURIComponent(user.login)}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(6_000),
+      headers: { Accept: 'text/html', 'User-Agent': 'devscope' },
+    });
+    if (!res.ok) return false;
+    const notice = new RegExp(`<h2[^>]*>\\s*@${user.login}(?:'|’|&#39;|&apos;)s activity is private\\s*</h2>`, 'i');
+    return notice.test(await res.text());
+  } catch {
+    return false;
   }
 }
 

@@ -5,8 +5,8 @@ import { authConfigured, getSession } from '../../utils/auth';
 
 export async function generateMetadata({ params }) {
   const { username } = await params;
-  const { data } = await loadAnalysis(username);
-  if (!data) return { title: 'Report unavailable', robots: { index: false } };
+  const { data, error } = await loadAnalysis(username);
+  if (!data) return { title: error === 'private' ? 'Private profile' : 'Report unavailable', robots: { index: false } };
   const { profile, stats } = data;
   return {
     title: `${profile.name || profile.login} on GitHub`,

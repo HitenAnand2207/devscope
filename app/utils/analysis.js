@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import {
-  GitHubError, fetchUser, fetchRepos, fetchContributionDays, calcPushDays, calcActivityStats, calcLanguages,
+  GitHubError, fetchUser, fetchRepos, fetchContributionDays, isPrivateProfile, calcPushDays, calcActivityStats, calcLanguages,
   calcTotalStars, calcTotalForks, calcVelocityStats, calcScore, normalizeRepositories, calcProfileCompleteness,
   missingProfileFields,
 } from './github';
@@ -8,6 +8,7 @@ import { cleanUsername } from './username';
 import { clientIp, rateLimit } from './rateLimit';
 
 const TTL = 10 * 60 * 1000;
+const PRIVATE_TTL = 60 * 1000; // short, so a profile made public shows up soon
 const MAX_ENTRIES = 200;
 const store = new Map();
 
@@ -54,6 +55,8 @@ export function buildAnalysis(user, repos, contributionDays) {
   };
 }
 
+const privateProfile = () => new GitHubError('private', 'This GitHub profile is private');
+
 // Signed-in visitors spend their own GitHub quota. What someone sees of their
 // own profile can include private counts, so it is cached apart from the public copy.
 export async function getAnalysis(rawUsername, { headers, session } = {}) {
@@ -64,7 +67,10 @@ export async function getAnalysis(rawUsername, { headers, session } = {}) {
   const isSelf = session?.login?.toLowerCase() === lower;
   const key = isSelf ? `self:${lower}` : lower;
   const hit = store.get(key);
-  if (hit && hit.expiresAt > Date.now()) return hit.value;
+  if (hit && hit.expiresAt > Date.now()) {
+    if (hit.isPrivate) throw privateProfile();
+    return hit.value;
+  }
 
   if (headers && !rateLimit(`analyze:${clientIp(headers)}`, 30).ok) {
     throw new GitHubError('rate_limited', 'Too many requests');
@@ -74,8 +80,13 @@ export async function getAnalysis(rawUsername, { headers, session } = {}) {
   const [user, repos, days] = await Promise.all([
     fetchUser(username, token), fetchRepos(username, token), fetchContributionDays(username, token),
   ]);
-  const value = buildAnalysis(user, repos, days);
+  const isPrivate = await isPrivateProfile(user, days);
   if (store.size >= MAX_ENTRIES) store.delete(store.keys().next().value);
+  if (isPrivate) {
+    store.set(key, { isPrivate, expiresAt: Date.now() + PRIVATE_TTL });
+    throw privateProfile();
+  }
+  const value = buildAnalysis(user, repos, days);
   store.set(key, { value, expiresAt: Date.now() + TTL });
   return value;
 }

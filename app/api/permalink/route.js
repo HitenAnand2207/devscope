@@ -21,6 +21,7 @@ export async function POST(request) {
     const id = await saveSnapshot({ ...data, repositories: data.repositories.slice(0, 30) });
     return NextResponse.json({ id, path: `/s/${id}` }, { status: 201 });
   } catch (err) {
+    if (err.code === 'private') return NextResponse.json({ error: 'This GitHub profile is private.' }, { status: 403 });
     if (!(err instanceof GitHubError)) console.error('Snapshot failed:', err);
     return NextResponse.json({ error: 'The snapshot could not be created. Try again in a few minutes.' }, { status: 502 });
   }

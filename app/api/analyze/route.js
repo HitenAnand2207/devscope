@@ -6,6 +6,7 @@ import { cleanUsername } from '../../utils/username';
 
 const FAILURES = {
   not_found: [404, 'No GitHub account has that username.'],
+  private: [403, 'This GitHub profile is private, so there are no results to show.'],
   rate_limited: [429, 'Too many requests. Try again in a few minutes.'],
   unavailable: [502, 'GitHub is not responding. Try again shortly.'],
 };
