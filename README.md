@@ -51,4 +51,6 @@ Next.js (App Router), React and Tailwind CSS. Charts are plain SVG and HTML.
 | `app/utils/session.js`, `auth.js`, `app/api/auth` | Encrypted-cookie sign-in |
 | `app/utils/snapshots.js` | Snapshot storage |
 
+`/api/suggest?q=octo` returns the search suggestions. Private GitHub profiles get a notice instead of a report: the API only reports zeros for them, so `isPrivateProfile` confirms it from the public profile page.
+
 The same data is available as JSON from `/api/analyze?username=octocat`.
