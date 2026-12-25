@@ -19,10 +19,10 @@ function Comparison({ repos }) {
     ['Language', (r) => r.language || 'None'], ['Last push', (r) => pushed(r.pushed_at)], ['Created', (r) => pushed(r.created_at)],
   ];
   return (
-    <div className="mb-6 overflow-x-auto rounded-xl bg-panel p-5" role="region" aria-label="Repository comparison" tabIndex={0}>
+    <div className="card mb-6 overflow-x-auto" role="region" aria-label="Repository comparison" tabIndex={0}>
       <table className="w-full min-w-[480px] text-left">
         <thead>
-          <tr><td />{repos.map((r) => <th key={r.id} scope="col" className="px-3 pb-2 font-bold">{r.name}</th>)}</tr>
+          <tr><td />{repos.map((r) => <th key={r.id} scope="col" className="px-3 pb-2 font-medium">{r.name}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map(([label, get]) => {
@@ -32,7 +32,7 @@ function Comparison({ repos }) {
               <tr key={label} className="border-t border-line">
                 <th scope="row" className="py-2 pr-3 font-normal text-muted">{label}</th>
                 {values.map((v, i) => (
-                  <td key={repos[i].id} className={`px-3 py-2 tabular-nums ${best && v === best ? 'font-bold' : ''}`}>{typeof v === 'number' ? n(v) : v}</td>
+                  <td key={repos[i].id} className={`px-3 py-2 tabular-nums ${best && v === best ? 'font-medium' : ''}`}>{typeof v === 'number' ? n(v) : v}</td>
                 ))}
               </tr>
             );
@@ -103,10 +103,10 @@ export default function RepoTable({ repos, login }) {
       ) : (
         <ul className="border-t border-line">
           {visible.slice(0, limit).map((r) => (
-            <li key={r.id} className="flex gap-4 border-b border-line py-4">
+            <li key={r.id} className="flex gap-4 border-b border-line py-4 transition-colors hover:bg-panel">
               <input
                 type="checkbox"
-                className="mt-1 h-5 w-5 shrink-0 accent-[rgb(var(--accent))]"
+                className="tick mt-1"
                 aria-label={`Compare ${r.name}`}
                 checked={picked.includes(r.id)}
                 disabled={!picked.includes(r.id) && picked.length >= MAX_COMPARE}
@@ -114,7 +114,7 @@ export default function RepoTable({ repos, login }) {
               />
               <div className="grid min-w-0 flex-1 gap-x-8 gap-y-2 md:grid-cols-[1fr_auto]">
                 <div className="min-w-0">
-                  <a href={r.html_url} target="_blank" rel="noopener noreferrer" className="break-words text-lg font-bold hover:text-accent">{r.name}</a>
+                  <a href={r.html_url} target="_blank" rel="noopener noreferrer" className="break-words text-lg font-medium underline-offset-4 hover:underline">{r.name}</a>
                   {(r.fork || r.archived) && <span className="ml-2 text-sm text-muted">{[r.fork && 'Fork', r.archived && 'Archived'].filter(Boolean).join(', ')}</span>}
                   {r.description && <p className="mt-0.5 max-w-[70ch] break-words text-muted">{r.description}</p>}
                 </div>

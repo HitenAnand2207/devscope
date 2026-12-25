@@ -36,14 +36,14 @@ export default function Report({ data, snapshotDate }) {
 
   return (
     <>
-      <section className="on-sky bg-sky pb-12 pt-6 text-sky-text">
+      <section className="on-sky bg-sky pb-10 pt-8 text-sky-text">
         <div className="wrap">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_440px] lg:gap-16">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_460px] lg:gap-16">
             <div className="min-w-0">
-              <img src={profile.avatar_url} alt="" width={88} height={88} className="rounded-full" />
-              <h1 className="mt-5 break-words text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">{profile.name || profile.login}</h1>
+              <img src={profile.avatar_url} alt="" width={72} height={72} className="rounded-full" />
+              <h1 className="title mt-6">{profile.name || profile.login}</h1>
               <p className="mt-3 text-lg">
-                <a href={profile.html_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-star underline decoration-star/40 underline-offset-4 hover:decoration-star">@{profile.login}</a>
+                <a href={profile.html_url} target="_blank" rel="noopener noreferrer" className="underline decoration-sky-control underline-offset-4 hover:decoration-sky-text">@{profile.login}</a>
                 <span className="text-sky-muted"> joined GitHub in {new Date(profile.created_at).getUTCFullYear()}</span>
               </p>
               {profile.bio && <p className="mt-4 max-w-[55ch] break-words text-lg">{profile.bio}</p>}
@@ -57,7 +57,7 @@ export default function Report({ data, snapshotDate }) {
               {snapshotDate ? (
                 <p className="mt-7">
                   Snapshot from {new Date(snapshotDate).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}.{' '}
-                  <a href={`/u/${profile.login}`} className="font-semibold text-star underline underline-offset-4">See the current report</a>
+                  <a href={`/u/${profile.login}`} className="font-medium underline underline-offset-4">See the current report</a>
                 </p>
               ) : (
                 <div className="mt-7 flex flex-wrap gap-2">
@@ -66,7 +66,7 @@ export default function Report({ data, snapshotDate }) {
                 </div>
               )}
             </div>
-            <div className="mx-auto w-full max-w-[440px]">
+            <div className="mx-auto w-full max-w-[460px]">
               <YearDial
                 days={activity.days}
                 total={stats.total}
@@ -83,47 +83,48 @@ export default function Report({ data, snapshotDate }) {
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-sky-line pt-6 sm:grid-cols-3 lg:grid-cols-5">
             {facts.map(([label, value, unit]) => (
               <div key={label}>
-                <dt className="text-sky-muted">{label}</dt>
-                <dd className="font-display text-3xl font-bold tabular-nums">{n(value)}{unit && <span className="text-lg font-medium"> {unit}</span>}</dd>
+                <dt className="text-sm text-sky-muted">{label}</dt>
+                <dd className="mt-1 font-display text-3xl font-medium tabular-nums">{n(value)}{unit && <span className="text-base font-normal text-sky-muted"> {unit}</span>}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <div className="wrap space-y-16 py-14">
+      <div className="wrap space-y-16 py-16">
         {snapshotDate ? <InsightFallback data={data} /> : (
           <Suspense fallback={<InsightFallback data={data} />}><Insight data={data} /></Suspense>
         )}
 
-        <div className="grid gap-14 lg:grid-cols-[3fr_2fr] lg:gap-20">
-          <section>
+        <div className="grid gap-4 lg:grid-cols-[5fr_3fr]">
+          <section className="card">
             <h2 className="mb-6">{real ? 'Contributions by month' : 'Last pushes by month'}</h2>
             <MonthBars days={activity.days} unit={real ? 'Contributions' : 'Repositories'} />
           </section>
-          <section>
+          <section className="card">
             <h2 className="mb-6">Languages</h2>
             {languages.length ? (
-              <Bars rows={languages.slice(0, 6).map(([label, count]) => ({ label, value: `${count} ${count === 1 ? 'repo' : 'repos'}`, ratio: count / languageTotal }))} />
+              <Bars lead rows={languages.slice(0, 6).map(([label, count]) => ({ label, value: `${count} ${count === 1 ? 'repo' : 'repos'}`, ratio: count / languageTotal }))} />
             ) : (
               <p className="text-muted">GitHub has not detected a language in these repositories.</p>
             )}
           </section>
         </div>
 
-        <div className={`grid gap-14 lg:gap-20 ${suggestions.length ? 'lg:grid-cols-2' : ''}`}>
+        <div className={`grid gap-12 lg:gap-16 ${suggestions.length ? 'lg:grid-cols-2' : ''}`}>
           <section>
-            <h2>Activity score: {stats.score} out of 100</h2>
-            <p className="mb-6 mt-2 text-muted">A rough guide from public data. It says nothing about code quality.</p>
+            <h2>Activity score</h2>
+            <p className="mt-3 font-display text-6xl font-medium tabular-nums tracking-[-0.03em] text-lit">{stats.score}<span className="text-xl tracking-normal text-muted"> out of 100</span></p>
+            <p className="mb-8 mt-3 text-muted">A rough guide from public data. It says nothing about code quality.</p>
             <Bars rows={stats.scoreParts.map((p) => ({ label: p.label, value: `${p.points} of ${p.max}`, ratio: p.points / p.max, detail: p.detail }))} />
           </section>
           {suggestions.length > 0 && (
             <section>
               <h2>Ways to improve this profile</h2>
-              <ul className="mt-6 space-y-5">
+              <ul className="mt-6 divide-y divide-line border-y border-line">
                 {suggestions.map((s) => (
-                  <li key={s.title}>
-                    <h3 className="text-lg font-bold">{s.title}</h3>
+                  <li key={s.title} className="py-5">
+                    <h3 className="font-medium">{s.title}</h3>
                     <p className="mt-1 max-w-[55ch] text-muted">{s.detail}</p>
                   </li>
                 ))}
@@ -142,9 +143,9 @@ export default function Report({ data, snapshotDate }) {
         </section>
 
         {!snapshotDate && (
-          <section className="on-sky rounded-2xl bg-sky p-6 text-sky-text sm:p-10">
+          <section className="on-sky rounded-2xl border border-sky-line bg-sky-raised p-6 text-sky-text sm:p-10">
             <div className="grid items-end gap-6 md:grid-cols-2">
-              <h2 className="text-3xl">Compare {profile.login} with someone</h2>
+              <h2 className="text-3xl tracking-tight">Compare {profile.login} with someone</h2>
               <SearchForm against={profile.login} label="Other GitHub username" action="Compare" />
             </div>
           </section>

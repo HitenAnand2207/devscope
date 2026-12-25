@@ -36,7 +36,7 @@ function Legend({ names }) {
 function Pair({ label, a, b, max, names }) {
   return (
     <li className="grid gap-2 border-b border-line py-4 sm:grid-cols-[240px_1fr] sm:items-center">
-      <h3 className="text-base font-semibold">{label}</h3>
+      <h3 className="text-base font-medium">{label}</h3>
       <div className="space-y-[2px]">
         <Row max={max} value={a} name={names[0]} color="bg-series-a" />
         <Row max={max} value={b} name={names[1]} color="bg-series-b" />
@@ -67,7 +67,7 @@ export default async function ComparePage({ params }) {
     <>
       <section className="on-sky bg-sky pb-14 pt-6 text-sky-text">
         <div className="wrap">
-          <h1 className="break-words text-4xl font-extrabold tracking-tight sm:text-5xl">{names[0]} and {names[1]}</h1>
+          <h1 className="title">{names[0]} and {names[1]}</h1>
           <p className="mt-3 text-lg text-sky-muted">{verdict}</p>
           <div className="mt-8 grid gap-10 sm:grid-cols-2">
             {pair.map((d) => {
@@ -75,7 +75,7 @@ export default async function ComparePage({ params }) {
               return (
                 <div key={d.profile.login} className="mx-auto w-full max-w-[380px]">
                   <YearDial days={d.activity.days} total={d.stats.total} unit={real ? 'contribution' : 'repository'} verb={real ? '' : 'last pushed'}  />
-                  <Link href={`/u/${d.profile.login}`} className="mt-3 flex items-center justify-center gap-3 text-lg font-bold underline decoration-sky-muted underline-offset-4 hover:decoration-star">
+                  <Link href={`/u/${d.profile.login}`} className="mt-3 flex items-center justify-center gap-3 text-lg font-medium underline decoration-sky-muted underline-offset-4 hover:decoration-sky-text">
                     <img src={d.profile.avatar_url} alt="" width={32} height={32} className="rounded-full" />
                     {d.profile.name || d.profile.login}
                   </Link>

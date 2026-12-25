@@ -3,7 +3,7 @@ import { composeInsight, generateInsight } from '../utils/aiInsight';
 function Body({ text, note }) {
   return (
     <div>
-      <p className="max-w-[60ch] font-display text-xl font-medium leading-relaxed sm:text-2xl sm:leading-relaxed">{text}</p>
+      <p className="max-w-[60ch] text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">{text}</p>
       {note && <p className="mt-3 text-sm text-muted">{note}</p>}
     </div>
   );

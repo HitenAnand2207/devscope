@@ -18,9 +18,9 @@ export default async function Home({ searchParams }) {
   return (
     <>
       <section className="on-sky bg-sky text-sky-text">
-        <div className="wrap grid items-center gap-12 pb-16 pt-10 lg:grid-cols-[1fr_1.05fr] lg:pb-20">
+        <div className="wrap grid items-center gap-12 pb-16 pt-10 lg:min-h-[calc(100dvh-10rem)] lg:grid-cols-[1fr_1.15fr] lg:py-8">
           <div>
-            <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">See a year of GitHub work at a glance</h1>
+            <h1 className="title xl:text-7xl">See a year of GitHub work at a glance</h1>
             <p className="mt-5 max-w-[46ch] text-lg text-sky-muted">
               Enter a username to see when they contribute, what they build with, and which projects people use.
             </p>
@@ -30,17 +30,17 @@ export default async function Home({ searchParams }) {
               {['torvalds', 'gaearon', 'sindresorhus'].map((u, i) => (
                 <span key={u}>
                   {i === 1 ? ', ' : i === 2 ? ' or ' : ''}
-                  <Link href={`/u/${u}`} prefetch={false} className="font-semibold text-sky-text underline decoration-sky-muted underline-offset-4 hover:decoration-star">{u}</Link>
+                  <Link href={`/u/${u}`} prefetch={false} className="text-sky-text underline decoration-sky-control underline-offset-4 hover:decoration-sky-text">{u}</Link>
                 </span>
               ))}
             </p>
           </div>
-          <div className="mx-auto w-full max-w-[560px]">
+          <div className="mx-auto w-full max-w-[620px]">
             <YearDial days={days} total={days.reduce((s, d) => s + d.count, 0)} caption="An example year. Each spoke is a week, and brighter days had more contributions." />
           </div>
         </div>
       </section>
-      <div className="wrap py-14"><HomeLists /></div>
+      <HomeLists />
     </>
   );
 }

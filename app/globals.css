@@ -5,31 +5,36 @@
 @layer base {
   :root {
     color-scheme: light;
-    --paper: 238 242 250;
+    --paper: 245 247 250;
     --panel: 255 255 255;
-    --ink: 19 29 74;
-    --muted: 82 92 134;
-    --line: 208 215 234;
-    --accent: 47 69 216;
-    --series-a: 47 69 216;
+    --ink: 17 24 39;
+    --muted: 75 85 101;
+    --line: 222 226 233;
+    --accent: 138 90 0;
+    --bar: 134 144 163;
+    --lit: 194 122 0;
+    --series-a: 37 99 168;
     --series-b: 194 122 0;
     --danger: 176 34 58;
   }
   [data-theme='dark'] {
     color-scheme: dark;
-    --paper: 14 21 54;
-    --panel: 23 34 79;
-    --ink: 234 238 252;
-    --muted: 169 180 220;
-    --line: 48 61 119;
-    --accent: 163 177 255;
-    --series-a: 127 146 255;
+    --paper: 11 13 20;
+    --panel: 17 20 28;
+    --ink: 238 240 245;
+    --muted: 163 169 184;
+    --line: 33 38 50;
+    --accent: 255 203 82;
+    --bar: 95 104 125;
+    --lit: 255 203 82;
+    --series-a: 74 144 217;
     --series-b: 201 130 0;
     --danger: 255 150 165;
   }
   body { @apply bg-paper text-ink font-sans antialiased; }
   h1, h2, h3 { @apply font-display text-balance; }
-  h2 { @apply text-2xl font-bold tracking-tight; }
+  h2 { @apply text-xl font-medium; }
+  b, th { @apply font-medium; }
   :focus-visible { outline: 3px solid rgb(var(--accent)); outline-offset: 2px; }
   .on-sky :focus-visible { outline-color: #ffcb52; }
 }
@@ -38,16 +43,23 @@
   .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
   /* Closes the hairline between the header and the sky band. */
   main > section:first-child { margin-top: -1px; }
+  .title { @apply break-words text-4xl font-medium leading-[1.05] tracking-[-0.03em] sm:text-6xl; }
+  .card { @apply rounded-2xl border border-line bg-panel p-5 sm:p-6; }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
-  .btn-star { @apply bg-star text-sky hover:bg-star-bright; }
+  .btn-primary { @apply bg-sky-text text-sky hover:bg-white; }
   .btn-sky { @apply border border-sky-line text-sky-text hover:bg-sky-raised; }
-  .btn-line { @apply border border-line bg-panel text-ink hover:border-accent; }
+  .btn-line { @apply border border-line bg-panel text-ink hover:border-muted; }
   .field { @apply min-h-[44px] rounded-lg border border-line bg-panel px-3 text-[15px] text-ink; }
-  .link { @apply font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent; }
-  .menu { @apply absolute z-30 mt-2 w-64 rounded-lg border border-line bg-panel p-2 text-ink shadow-[0_18px_40px_-12px_rgb(10_16_44/0.55)]; }
-  .menu-item { @apply flex min-h-[40px] w-full items-center rounded-md px-3 text-left text-[15px] hover:bg-paper disabled:opacity-60; }
+  .link { @apply font-medium underline decoration-muted underline-offset-4 hover:decoration-ink; }
+  .tick {
+    @apply h-5 w-5 shrink-0 cursor-pointer appearance-none rounded border border-muted bg-center bg-no-repeat checked:border-star checked:bg-star disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .tick:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%230b0d14' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 7.500 3 3 5-6'/%3E%3C/svg%3E"); }
+  @media (forced-colors: active) { .tick { appearance: auto; } }
+  .menu { @apply absolute z-30 mt-2 w-64 rounded-xl border border-line bg-panel p-1 text-ink shadow-[0_16px_40px_-12px_rgb(0_0_0/0.5)]; }
+  .menu-item { @apply flex min-h-[40px] w-full items-center rounded-lg px-3 text-left text-[15px] hover:bg-paper disabled:opacity-60; }
 }
 
 /* The dial fills in week by week, once, when a report opens. */

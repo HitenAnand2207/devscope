@@ -11,7 +11,7 @@ const NOTHING = { query: '', users: [] };
 function Match({ text, query }) {
   const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
   if (at < 0) return text;
-  return <>{text.slice(0, at)}<span className="font-normal">{text.slice(at, at + query.length)}</span>{text.slice(at + query.length)}</>;
+  return <>{text.slice(0, at)}<span className="font-normal text-muted">{text.slice(at, at + query.length)}</span>{text.slice(at + query.length)}</>;
 }
 
 // With `against`, submitting opens a comparison instead of a report.
@@ -101,9 +101,13 @@ export default function SearchForm({ against, label = 'GitHub username', action 
 
   return (
     <form onSubmit={submit} noValidate>
-      <label htmlFor={id} className="mb-2 block text-[15px] font-semibold">{label}</label>
+      <label htmlFor={id} className="mb-2 block text-[15px] font-medium">{label}</label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative min-w-0 flex-1">
+          <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="pointer-events-none absolute left-4 top-[15px] text-sky-muted">
+            <circle cx="7.75" cy="7.75" r="5" />
+            <path d="m11.5 11.5 4 4" />
+          </svg>
           <input
             ref={input}
             id={id}
@@ -131,15 +135,18 @@ export default function SearchForm({ against, label = 'GitHub username', action 
             aria-activedescendant={showing && options[active] ? `${id}-${active}` : undefined}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="min-h-[48px] w-full rounded-lg border border-sky-line bg-white px-4 text-lg text-sky placeholder:text-[#6B76A3]"
+            className="min-h-[48px] peer w-full rounded-lg border border-sky-control bg-sky-raised pl-11 pr-12 text-lg text-sky-text transition-colors placeholder:text-sky-muted hover:border-sky-muted"
           />
+          {shortcut && !value && (
+            <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-3 hidden h-6 w-6 place-items-center rounded border border-sky-control font-sans text-sm text-sky-muted peer-focus:hidden md:grid">/</kbd>
+          )}
           <ul
             id={`${id}-list`}
             role="listbox"
             aria-label="Suggested users"
             hidden={!showing}
             onMouseDown={(e) => e.preventDefault()} // keeps focus in the field until the click lands
-            className="menu left-0 w-full"
+            className="menu left-0 mt-1 w-full"
           >
             {showing && options.map((user, i) => (
               <li
@@ -149,17 +156,17 @@ export default function SearchForm({ against, label = 'GitHub username', action 
                 aria-selected={i === active}
                 onClick={() => choose(user)}
                 onMouseMove={() => i !== active && setActive(i)}
-                className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md px-3 ${i === active ? 'bg-paper' : ''}`}
+                className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg px-3 ${i === active ? 'bg-paper' : ''}`}
               >
                 <img src={user.avatar} alt="" width={28} height={28} className="shrink-0 rounded-full bg-line" />
-                <span className="min-w-0 truncate font-semibold"><Match text={user.login} query={query} /></span>
+                <span className="min-w-0 truncate font-medium"><Match text={user.login} query={query} /></span>
                 {user.name && <span className="min-w-0 flex-1 truncate text-[15px] text-muted">{user.name}</span>}
                 {user.known && <span className="ml-auto shrink-0 text-[13px] text-muted">{recent.includes(user.login) ? 'Viewed' : 'Saved'}</span>}
               </li>
             ))}
           </ul>
         </div>
-        <button className="btn btn-star min-h-[48px] shrink-0 px-5" disabled={pending}>{pending ? 'Loading' : action}</button>
+        <button className="btn btn-primary min-h-[48px] shrink-0 px-5" disabled={pending}>{pending ? 'Loading' : action}</button>
       </div>
       {error && <p id={`${id}-error`} role="alert" className="mt-2 text-[15px] text-star">{error}</p>}
     </form>

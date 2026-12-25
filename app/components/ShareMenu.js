@@ -45,7 +45,7 @@ export default function ShareMenu({ data, canSnapshot }) {
   }
 
   return (
-    <Popover label="Share and export" align="left" className="btn btn-star">
+    <Popover label="Share and export" align="left" className="btn btn-primary">
       <Item onClick={() => copy(generateShareableLink(login), 'Link copied')}>Copy link</Item>
       {canSnapshot && <Item onClick={snapshot} disabled={busy}>{busy ? 'Creating snapshot' : 'Copy snapshot of today'}</Item>}
       <Item onClick={() => copy(generateMarkdownSummary(data), 'Markdown copied')}>Copy as Markdown</Item>
@@ -56,7 +56,7 @@ export default function ShareMenu({ data, canSnapshot }) {
       <Item onClick={() => download(generateHTMLReport(data), `${file}.html`, 'text/html')}>Download HTML report</Item>
       <Item onClick={() => download(reposToCSV(data.repositories), `${file}-repos.csv`, 'text/csv')}>Download repositories (CSV)</Item>
       <Item onClick={() => download(JSON.stringify(data, null, 2), `${file}.json`, 'application/json')}>Download data (JSON)</Item>
-      <p role="status" className={status ? 'break-words px-3 py-2 text-sm font-semibold text-accent' : 'sr-only'}>{status}</p>
+      <p role="status" className={status ? 'break-words px-3 py-2 text-sm font-medium text-accent' : 'sr-only'}>{status}</p>
     </Popover>
   );
 }

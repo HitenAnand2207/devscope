@@ -14,7 +14,7 @@ function List({ title, storageKey }) {
       <ul>
         {users.map((u) => (
           <li key={u} className="border-b border-line">
-            <Link href={`/u/${u}`} className="flex min-h-[52px] items-center gap-3 font-semibold hover:text-accent">
+            <Link href={`/u/${u}`} className="flex min-h-[52px] items-center gap-3 transition-colors hover:bg-panel">
               <img src={`https://github.com/${u}.png?size=56`} alt="" width={28} height={28} loading="lazy" className="rounded-full bg-line" />
               {u}
             </Link>
@@ -27,7 +27,7 @@ function List({ title, storageKey }) {
 
 export default function HomeLists() {
   return (
-    <div className="grid gap-12 md:grid-cols-2">
+    <div className="wrap grid gap-12 pb-12 pt-4 empty:hidden md:grid-cols-2">
       <List title="Saved" storageKey={SAVED_KEY} />
       <List title="Recently viewed" storageKey={RECENT_KEY} />
     </div>

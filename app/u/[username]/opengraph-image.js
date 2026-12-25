@@ -13,7 +13,7 @@ export default async function Image({ params }) {
     : [];
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#131D4A', color: '#EAEEFC', padding: 72 }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#0b0d14', color: '#eef0f5', padding: 72 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}>
           {data && <img src={data.profile.avatar_url} alt="" width={180} height={180} style={{ borderRadius: 90 }} />}
           <div style={{ display: 'flex', flexDirection: 'column', maxWidth: 820 }}>
@@ -25,7 +25,7 @@ export default async function Image({ params }) {
           {facts.map(([value, label]) => (
             <div key={label} style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ fontSize: 76, color: '#FFCB52' }}>{value.toLocaleString('en-US')}</div>
-              <div style={{ fontSize: 30, color: '#A9B4DC' }}>{label}</div>
+              <div style={{ fontSize: 30, color: '#a3a9b8' }}>{label}</div>
             </div>
           ))}
         </div>

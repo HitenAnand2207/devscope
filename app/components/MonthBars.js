@@ -9,14 +9,14 @@ export default function MonthBars({ days, unit }) {
 
   return (
     <div>
-      <div className="flex h-48 items-end gap-[2px] border-b border-line sm:gap-2" aria-hidden="true">
+      <div className="flex h-56 items-end gap-[2px] border-b border-line sm:gap-2" aria-hidden="true">
         {months.map((m, i) => (
           <div key={m.key} className="group relative flex h-full flex-1 flex-col justify-end">
-            <span className={`mb-1 text-center text-sm font-semibold tabular-nums ${i === peak ? '' : 'opacity-0 group-hover:opacity-100'}`}>
+            <span className={`mb-1 text-center text-sm font-medium tabular-nums ${i === peak ? '' : 'opacity-0 group-hover:opacity-100'}`}>
               {m.total.toLocaleString('en-US')}
             </span>
             <div
-              className="mx-auto w-full max-w-[28px] rounded-t bg-series-a"
+              className={`mx-auto w-full max-w-[32px] rounded-t ${i === peak ? 'bg-lit' : 'bg-bar transition-colors group-hover:bg-muted'}`}
               style={{ height: `${(m.total / max) * 82}%`, minHeight: m.total ? 3 : 0 }}
             />
           </div>
@@ -33,7 +33,7 @@ export default function MonthBars({ days, unit }) {
       <details className="mt-4 text-[15px]">
         <summary className="cursor-pointer text-muted hover:text-ink">Show as a table</summary>
         <table className="mt-3 w-full max-w-xs">
-          <thead><tr className="text-left"><th className="py-1 font-semibold">Month</th><th className="py-1 text-right font-semibold">{unit}</th></tr></thead>
+          <thead><tr className="text-left"><th className="py-1 font-medium">Month</th><th className="py-1 text-right font-medium">{unit}</th></tr></thead>
           <tbody>
             {months.map((m) => (
               <tr key={m.key} className="border-t border-line">

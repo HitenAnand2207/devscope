@@ -4,7 +4,7 @@ import { groupWeeks } from '../utils/github';
 
 // One year as a ring: each spoke is a week, running clockwise from the top,
 // with Sunday on the inside and Saturday on the outside.
-const LEVELS = ['#26336F', '#6B5430', '#A3762B', '#DB9A2A', '#FFCB52'];
+const LEVELS = ['#1c212d', '#564322', '#8f6a2a', '#cf952f', '#ffcb52'];
 const INNER = 96;
 const RING = 13.5;
 const GAP_DEG = 8;
@@ -63,7 +63,7 @@ export default function YearDial({ days, unit = 'contribution', verb = '', capti
           {months.map((m) => {
             const [x, y] = point(206, m.deg + 3).split(' ');
             return (
-              <text key={m.key} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="500" fill="#A9B4DC">
+              <text key={m.key} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="12" fontWeight="500" fill="#a3a9b8">
                 {m.label}
               </text>
             );
@@ -86,7 +86,7 @@ export default function YearDial({ days, unit = 'contribution', verb = '', capti
         </svg>
         <div className="pointer-events-none absolute inset-0 grid place-items-center">
           <div className="w-[38%] text-center">
-            <div className="font-display text-3xl font-extrabold tabular-nums leading-none text-star sm:text-4xl">{shown.toLocaleString('en-US')}</div>
+            <div className="font-display text-3xl font-medium tabular-nums leading-none text-star sm:text-4xl">{shown.toLocaleString('en-US')}</div>
             <div className="mt-1 text-sm leading-tight text-sky-muted">
               {plural(shown)}
               <br />
